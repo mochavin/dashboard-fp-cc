@@ -41,6 +41,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return Inertia::render('dashboard', [
             'balance' => (float) Auth::user()->balance,
             'instances' => $instances,
+            'adminWhatsapp' => config('services.admin.whatsapp'),
         ]);
     })->name('dashboard');
 });

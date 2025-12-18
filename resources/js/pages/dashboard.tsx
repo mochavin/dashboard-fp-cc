@@ -6,7 +6,16 @@ import { Head } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, Play, Square } from 'lucide-react';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { ExternalLink, MessageCircle, Play, Square } from 'lucide-react';
 
 interface Instance {
     id: number;
@@ -19,6 +28,7 @@ interface Instance {
 interface DashboardProps {
     balance: number;
     instances: Instance[];
+    adminWhatsapp: string;
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -28,7 +38,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Dashboard({ balance, instances }: DashboardProps) {
+export default function Dashboard({ balance, instances, adminWhatsapp }: DashboardProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -40,7 +50,37 @@ export default function Dashboard({ balance, instances }: DashboardProps) {
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold">${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                            <p className="text-xs text-muted-foreground">Available for new instances</p>
+                            <div className="mt-1 flex items-center justify-between">
+                                <p className="text-xs text-muted-foreground">Available for new instances</p>
+                                <Dialog>
+                                    <DialogTrigger asChild>
+                                        <Button variant="outline" size="sm" className="h-7 px-2 text-xs">
+                                            Top Up
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>Top Up Balance</DialogTitle>
+                                            <DialogDescription>
+                                                To add balance to your account, please contact our administrator via WhatsApp.
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="flex flex-col items-center justify-center gap-4 py-4">
+                                            <p className="text-center text-sm">
+                                                Please send a message to: <br />
+                                                <span className="font-bold text-lg">+{adminWhatsapp}</span>
+                                            </p>
+                                        </div>
+                                        <DialogFooter>
+                                            <Button asChild className="w-full">
+                                                <a href={`https://wa.me/${adminWhatsapp}`} target="_blank" rel="noopener noreferrer">
+                                                    Chat via WhatsApp
+                                                </a>
+                                            </Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                            </div>
                         </CardContent>
                     </Card>
                     <Card>
