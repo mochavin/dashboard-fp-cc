@@ -39,4 +39,9 @@ return [
         'whatsapp' => env('ADMIN_WHATSAPP', '6281234567890'),
     ],
 
+    'n8n' => [
+        'api_url' => env('N8N_EXTERNAL_API_URL'),
+        'api_key' => env('N8N_EXTERNAL_API_KEY'),
+    ],
+
 ];

@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\InstanceController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -14,36 +15,17 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {
-        $instances = [
-            [
-                'id' => 1,
-                'name' => 'Production Workflow',
-                'status' => 'running',
-                'url' => 'https://n8n.example.com/1',
-                'created_at' => now()->subDays(5)->toDateTimeString(),
-            ],
-            [
-                'id' => 2,
-                'name' => 'Marketing Automation',
-                'status' => 'stopped',
-                'url' => 'https://n8n.example.com/2',
-                'created_at' => now()->subDays(2)->toDateTimeString(),
-            ],
-            [
-                'id' => 3,
-                'name' => 'Data Sync',
-                'status' => 'running',
-                'url' => 'https://n8n.example.com/3',
-                'created_at' => now()->subDay()->toDateTimeString(),
-            ],
-        ];
-
         return Inertia::render('dashboard', [
             'balance' => (float) Auth::user()->balance,
-            'instances' => $instances,
+            'instances' => Auth::user()->instances()->latest()->get(),
             'adminWhatsapp' => config('services.admin.whatsapp'),
         ]);
     })->name('dashboard');
+
+    Route::post('instances', [InstanceController::class, 'store'])->name('instances.store');
+    Route::post('instances/{instance}/stop', [InstanceController::class, 'stop'])->name('instances.stop');
+    Route::post('instances/{instance}/start', [InstanceController::class, 'start'])->name('instances.start');
+    Route::delete('instances/{instance}', [InstanceController::class, 'destroy'])->name('instances.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {

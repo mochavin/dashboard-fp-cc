@@ -1,8 +1,9 @@
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
+import * as instancesRoute from '@/routes/instances';
 import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/react';
+import { Head, useForm, router } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,12 +16,15 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { ExternalLink, MessageCircle, Play, Square } from 'lucide-react';
+import { ExternalLink, MessageCircle, Play, Plus, Square, Trash2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useState } from 'react';
 
 interface Instance {
     id: number;
     name: string;
-    status: 'running' | 'stopped';
+    status: string;
     url: string;
     created_at: string;
 }
@@ -39,6 +43,35 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function Dashboard({ balance, instances, adminWhatsapp }: DashboardProps) {
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const { data, setData, post, processing, reset, errors } = useForm({
+        name: '',
+    });
+
+    const submit = (e: React.FormEvent) => {
+        e.preventDefault();
+        post(instancesRoute.store().url, {
+            onSuccess: () => {
+                setIsAddModalOpen(false);
+                reset();
+            },
+        });
+    };
+
+    const handleStop = (id: number) => {
+        router.post(instancesRoute.stop(id).url);
+    };
+
+    const handleStart = (id: number) => {
+        router.post(instancesRoute.start(id).url);
+    };
+
+    const handleDelete = (id: number) => {
+        if (confirm('Are you sure you want to delete this instance?')) {
+            router.delete(instancesRoute.destroy(id).url);
+        }
+    };
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -104,8 +137,47 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                 </div>
                 
                 <Card className="flex-1">
-                    <CardHeader>
+                    <CardHeader className="flex flex-row items-center justify-between">
                         <CardTitle>n8n Instances</CardTitle>
+                        <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
+                            <DialogTrigger asChild>
+                                <Button size="sm">
+                                    <Plus className="mr-2 h-4 w-4" />
+                                    Add Instance
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <form onSubmit={submit}>
+                                    <DialogHeader>
+                                        <DialogTitle>Add n8n Instance</DialogTitle>
+                                        <DialogDescription>
+                                            Create a new n8n instance. This will be provisioned automatically.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="name">Instance Name</Label>
+                                            <Input
+                                                id="name"
+                                                placeholder="e.g. Production Workflow"
+                                                value={data.name}
+                                                onChange={(e) => setData('name', e.target.value)}
+                                                required
+                                            />
+                                            {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <Button type="button" variant="outline" onClick={() => setIsAddModalOpen(false)}>
+                                            Cancel
+                                        </Button>
+                                        <Button type="submit" disabled={processing}>
+                                            {processing ? 'Creating...' : 'Create Instance'}
+                                        </Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
                     </CardHeader>
                     <CardContent>
                         <div className="relative w-full overflow-auto">
@@ -137,16 +209,20 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                                         </a>
                                                     </Button>
                                                     {instance.status === 'running' ? (
-                                                        <Button variant="destructive" size="sm">
+                                                        <Button variant="outline" size="sm" onClick={() => handleStop(instance.id)}>
                                                             <Square className="mr-2 h-4 w-4" />
                                                             Stop
                                                         </Button>
                                                     ) : (
-                                                        <Button variant="default" size="sm">
+                                                        <Button variant="default" size="sm" onClick={() => handleStart(instance.id)}>
                                                             <Play className="mr-2 h-4 w-4" />
                                                             Start
                                                         </Button>
                                                     )}
+                                                    <Button variant="destructive" size="sm" onClick={() => handleDelete(instance.id)}>
+                                                        <Trash2 className="mr-2 h-4 w-4" />
+                                                        Delete
+                                                    </Button>
                                                 </div>
                                             </td>
                                         </tr>

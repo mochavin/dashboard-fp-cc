@@ -60,4 +60,12 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+
+    /**
+     * Get the instances for the user.
+     */
+    public function instances()
+    {
+        return $this->hasMany(Instance::class);
+    }
 }
