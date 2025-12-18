@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'balance',
+        'role',
     ];
 
     /**
@@ -50,5 +51,13 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'balance' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Check if the user is an admin.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
     }
 }

@@ -13,8 +13,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Admin User
+        User::firstOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Admin User',
+                'password' => 'password',
+                'email_verified_at' => now(),
+                'balance' => 0.00,
+                'role' => 'admin',
+            ]
+        );
 
+        // Regular User
         User::firstOrCreate(
             ['email' => 'test@example.com'],
             [
@@ -22,7 +33,10 @@ class DatabaseSeeder extends Seeder
                 'password' => 'password',
                 'email_verified_at' => now(),
                 'balance' => 1000.00,
+                'role' => 'user',
             ]
         );
+
+        User::factory(10)->create(['role' => 'user']);
     }
 }

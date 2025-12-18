@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
+use App\Http\Controllers\Admin\UserController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -42,6 +43,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
             'instances' => $instances,
         ]);
     })->name('dashboard');
+});
+
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::post('users', [UserController::class, 'store'])->name('users.store');
+    Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::patch('users/{user}/balance', [UserController::class, 'updateBalance'])->name('users.update-balance');
+    Route::post('users/{user}/add-balance', [UserController::class, 'addBalance'])->name('users.add-balance');
 });
 
 require __DIR__.'/settings.php';
