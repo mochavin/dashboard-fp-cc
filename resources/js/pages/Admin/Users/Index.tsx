@@ -146,41 +146,59 @@ export default function Index({ users }: Props) {
                         <CardTitle>Users</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="relative w-full overflow-auto">
-                            <table className="w-full caption-bottom text-sm">
-                                <thead className="[&_tr]:border-b">
-                                    <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
-                                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
-                                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Email</th>
-                                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Balance</th>
-                                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="[&_tr:last-child]:border-0">
-                                    {users.map((user) => (
-                                        <tr key={user.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
-                                            <td className="p-4 align-middle">{user.name}</td>
-                                            <td className="p-4 align-middle">{user.email}</td>
-                                            <td className="p-4 align-middle">${user.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                            <td className="p-4 align-middle space-x-2">
-                                                <Button variant="outline" size="sm" onClick={() => openEditUserModal(user)}>
-                                                    <Pencil className="h-4 w-4" />
-                                                </Button>
-                                                <Button variant="outline" size="sm" onClick={() => openEditModal(user)}>
-                                                    <Wallet className="h-4 w-4" />
-                                                </Button>
-                                                <Button variant="outline" size="sm" onClick={() => openAddModal(user)}>
-                                                    + $
-                                                </Button>
-                                                <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => performDelete(user)}>
-                                                    <Trash className="h-4 w-4" />
-                                                </Button>
-                                            </td>
+                        {users.length === 0 ? (
+                            <div className="flex min-h-[400px] flex-col items-center justify-center rounded-md border border-dashed p-8 text-center animate-in fade-in-50">
+                                <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
+                                    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+                                        <Plus className="h-10 w-10 text-muted-foreground" />
+                                    </div>
+                                    <h3 className="mt-4 text-lg font-semibold">No users found</h3>
+                                    <p className="mb-4 mt-2 text-sm text-muted-foreground">
+                                        There are no users in the system yet. Create your first user to get started.
+                                    </p>
+                                    <Button onClick={() => setIsCreateModalOpen(true)}>
+                                        <Plus className="mr-2 h-4 w-4" />
+                                        Create User
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="relative w-full overflow-auto">
+                                <table className="w-full caption-bottom text-sm">
+                                    <thead className="[&_tr]:border-b">
+                                        <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Email</th>
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Balance</th>
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Actions</th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody className="[&_tr:last-child]:border-0">
+                                        {users.map((user) => (
+                                            <tr key={user.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                                                <td className="p-4 align-middle">{user.name}</td>
+                                                <td className="p-4 align-middle">{user.email}</td>
+                                                <td className="p-4 align-middle">${user.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                                <td className="p-4 align-middle space-x-2">
+                                                    <Button variant="outline" size="sm" onClick={() => openEditUserModal(user)}>
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button variant="outline" size="sm" onClick={() => openEditModal(user)}>
+                                                        <Wallet className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button variant="outline" size="sm" onClick={() => openAddModal(user)}>
+                                                        + $
+                                                    </Button>
+                                                    <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => performDelete(user)}>
+                                                        <Trash className="h-4 w-4" />
+                                                    </Button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
             </div>

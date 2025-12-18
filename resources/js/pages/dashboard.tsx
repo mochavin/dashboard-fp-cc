@@ -180,56 +180,74 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                         </Dialog>
                     </CardHeader>
                     <CardContent>
-                        <div className="relative w-full overflow-auto">
-                            <table className="w-full caption-bottom text-sm">
-                                <thead className="[&_tr]:border-b">
-                                    <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
-                                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
-                                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Status</th>
-                                        <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Created At</th>
-                                        <th className="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="[&_tr:last-child]:border-0">
-                                    {instances.map((instance) => (
-                                        <tr key={instance.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
-                                            <td className="p-4 align-middle font-medium">{instance.name}</td>
-                                            <td className="p-4 align-middle">
-                                                <Badge variant={instance.status === 'running' ? 'default' : 'secondary'}>
-                                                    {instance.status}
-                                                </Badge>
-                                            </td>
-                                            <td className="p-4 align-middle">{new Date(instance.created_at).toLocaleDateString()}</td>
-                                            <td className="p-4 align-middle text-right">
-                                                <div className="flex justify-end gap-2">
-                                                    <Button variant="outline" size="sm" asChild>
-                                                        <a href={instance.url} target="_blank" rel="noopener noreferrer">
-                                                            <ExternalLink className="mr-2 h-4 w-4" />
-                                                            Open
-                                                        </a>
-                                                    </Button>
-                                                    {instance.status === 'running' ? (
-                                                        <Button variant="outline" size="sm" onClick={() => handleStop(instance.id)}>
-                                                            <Square className="mr-2 h-4 w-4" />
-                                                            Stop
-                                                        </Button>
-                                                    ) : (
-                                                        <Button variant="default" size="sm" onClick={() => handleStart(instance.id)}>
-                                                            <Play className="mr-2 h-4 w-4" />
-                                                            Start
-                                                        </Button>
-                                                    )}
-                                                    <Button variant="destructive" size="sm" onClick={() => handleDelete(instance.id)}>
-                                                        <Trash2 className="mr-2 h-4 w-4" />
-                                                        Delete
-                                                    </Button>
-                                                </div>
-                                            </td>
+                        {instances.length === 0 ? (
+                            <div className="flex min-h-[400px] flex-col items-center justify-center rounded-md border border-dashed p-8 text-center animate-in fade-in-50">
+                                <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
+                                    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+                                        <Plus className="h-10 w-10 text-muted-foreground" />
+                                    </div>
+                                    <h3 className="mt-4 text-lg font-semibold">No instances found</h3>
+                                    <p className="mb-4 mt-2 text-sm text-muted-foreground">
+                                        You haven't created any n8n instances yet. Create your first instance to get started.
+                                    </p>
+                                    <Button onClick={() => setIsAddModalOpen(true)}>
+                                        <Plus className="mr-2 h-4 w-4" />
+                                        Add Instance
+                                    </Button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="relative w-full overflow-auto">
+                                <table className="w-full caption-bottom text-sm">
+                                    <thead className="[&_tr]:border-b">
+                                        <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Status</th>
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Created At</th>
+                                            <th className="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Actions</th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody className="[&_tr:last-child]:border-0">
+                                        {instances.map((instance) => (
+                                            <tr key={instance.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
+                                                <td className="p-4 align-middle font-medium">{instance.name}</td>
+                                                <td className="p-4 align-middle">
+                                                    <Badge variant={instance.status === 'running' ? 'default' : 'secondary'}>
+                                                        {instance.status}
+                                                    </Badge>
+                                                </td>
+                                                <td className="p-4 align-middle">{new Date(instance.created_at).toLocaleDateString()}</td>
+                                                <td className="p-4 align-middle text-right">
+                                                    <div className="flex justify-end gap-2">
+                                                        <Button variant="outline" size="sm" asChild>
+                                                            <a href={instance.url} target="_blank" rel="noopener noreferrer">
+                                                                <ExternalLink className="mr-2 h-4 w-4" />
+                                                                Open
+                                                            </a>
+                                                        </Button>
+                                                        {instance.status === 'running' ? (
+                                                            <Button variant="outline" size="sm" onClick={() => handleStop(instance.id)}>
+                                                                <Square className="mr-2 h-4 w-4" />
+                                                                Stop
+                                                            </Button>
+                                                        ) : (
+                                                            <Button variant="default" size="sm" onClick={() => handleStart(instance.id)}>
+                                                                <Play className="mr-2 h-4 w-4" />
+                                                                Start
+                                                            </Button>
+                                                        )}
+                                                        <Button variant="destructive" size="sm" onClick={() => handleDelete(instance.id)}>
+                                                            <Trash2 className="mr-2 h-4 w-4" />
+                                                            Delete
+                                                        </Button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
             </div>
