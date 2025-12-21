@@ -178,7 +178,7 @@ export default function Index({ users }: Props) {
                                             <tr key={user.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
                                                 <td className="p-4 align-middle">{user.name}</td>
                                                 <td className="p-4 align-middle">{user.email}</td>
-                                                <td className="p-4 align-middle">${user.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                                <td className="p-4 align-middle">Rp {user.balance.toLocaleString('id-ID', { minimumFractionDigits: 0 })}</td>
                                                 <td className="p-4 align-middle space-x-2">
                                                     <Button variant="outline" size="sm" onClick={() => openEditUserModal(user)}>
                                                         <Pencil className="h-4 w-4" />
@@ -187,7 +187,7 @@ export default function Index({ users }: Props) {
                                                         <Wallet className="h-4 w-4" />
                                                     </Button>
                                                     <Button variant="outline" size="sm" onClick={() => openAddModal(user)}>
-                                                        + $
+                                                        + Rp
                                                     </Button>
                                                     <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10" onClick={() => performDelete(user)}>
                                                         <Trash className="h-4 w-4" />
@@ -224,8 +224,8 @@ export default function Index({ users }: Props) {
                                 <Input id="create-password" type="password" value={createForm.data.password} onChange={e => createForm.setData('password', e.target.value)} required />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="create-balance">Initial Balance</Label>
-                                <Input id="create-balance" type="number" step="0.01" value={createForm.data.balance} onChange={e => createForm.setData('balance', parseFloat(e.target.value))} required />
+                                <Label htmlFor="create-balance">Initial Balance (Rp)</Label>
+                                <Input id="create-balance" type="number" step="1" value={createForm.data.balance} onChange={e => createForm.setData('balance', parseFloat(e.target.value))} required />
                             </div>
                         </div>
                         <DialogFooter>
@@ -269,17 +269,17 @@ export default function Index({ users }: Props) {
                     <DialogHeader>
                         <DialogTitle>Set Balance for {selectedUser?.name}</DialogTitle>
                         <DialogDescription>
-                            Enter the new balance for this user.
+                            Enter the new balance for this user in Rupiah.
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleEditSubmit}>
                         <div className="grid gap-4 py-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="balance">Balance</Label>
+                                <Label htmlFor="balance">Balance (Rp)</Label>
                                 <Input
                                     id="balance"
                                     type="number"
-                                    step="0.01"
+                                    step="1"
                                     value={editForm.data.balance}
                                     onChange={(e) => editForm.setData('balance', parseFloat(e.target.value))}
                                     required
@@ -299,17 +299,17 @@ export default function Index({ users }: Props) {
                     <DialogHeader>
                         <DialogTitle>Add Balance to {selectedUser?.name}</DialogTitle>
                         <DialogDescription>
-                            Enter the amount to add to this user's balance.
+                            Enter the amount to add to this user's balance in Rupiah.
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleAddSubmit}>
                         <div className="grid gap-4 py-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="amount">Amount</Label>
+                                <Label htmlFor="amount">Amount (Rp)</Label>
                                 <Input
                                     id="amount"
                                     type="number"
-                                    step="0.01"
+                                    step="1"
                                     value={addForm.data.amount}
                                     onChange={(e) => addForm.setData('amount', parseFloat(e.target.value))}
                                     required

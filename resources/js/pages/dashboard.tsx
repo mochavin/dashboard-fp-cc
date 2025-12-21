@@ -82,7 +82,7 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                             <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold">${balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                            <div className="text-2xl font-bold">Rp {balance.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</div>
                             <div className="mt-1 flex items-center justify-between">
                                 <p className="text-xs text-muted-foreground">Available for new instances</p>
                                 <Dialog>
@@ -152,9 +152,16 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                         <DialogTitle>Add n8n Instance</DialogTitle>
                                         <DialogDescription>
                                             Create a new n8n instance. This will be provisioned automatically.
+                                            <br />
+                                            <span className="font-semibold text-primary">Cost: Rp 50.000</span>
                                         </DialogDescription>
                                     </DialogHeader>
                                     <div className="grid gap-4 py-4">
+                                        {(errors as any).error && (
+                                            <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+                                                {(errors as any).error}
+                                            </div>
+                                        )}
                                         <div className="grid gap-2">
                                             <Label htmlFor="name">Instance Name</Label>
                                             <Input

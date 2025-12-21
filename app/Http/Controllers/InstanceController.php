@@ -15,8 +15,15 @@ class InstanceController extends Controller
             'name' => 'required|string|max:255',
         ]);
 
+        $user = Auth::user();
+        $cost = 50000;
+
+        if ($user->balance < $cost) {
+            return back()->withErrors(['error' => 'Saldo tidak cukup. Minimal saldo Rp 50.000 untuk membuat instance baru.']);
+        }
+
         $response = Http::post(config('services.infra.url') . '/api/instances', [
-            'user_id' => (int) Auth::id(),
+            'user_id' => (int) $user->id,
             'cpu' => 0.5,
             'memory' => 512,
             'storage' => 1,
@@ -28,14 +35,17 @@ class InstanceController extends Controller
 
         $data = $response->json();
 
-        $instance = Auth::user()->instances()->create([
+        $instance = $user->instances()->create([
             'name' => $request->name,
             'status' => $data['status'] ?? 'creating',
             'url' => $data['url'],
             'external_id' => $data['instanceId'],
         ]);
 
-        return back()->with('success', 'Instance created successfully.');
+        // Deduct balance
+        $user->decrement('balance', $cost);
+
+        return back()->with('success', 'Instance created successfully. Saldo berkurang Rp 50.000.');
     }
 
     public function stop(Instance $instance)
