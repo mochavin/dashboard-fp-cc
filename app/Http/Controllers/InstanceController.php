@@ -15,20 +15,24 @@ class InstanceController extends Controller
             'name' => 'required|string|max:255',
         ]);
 
-        // Simulate external API call
-        // $response = Http::withHeaders([
-        //     'Authorization' => 'Bearer ' . config('services.n8n.api_key'),
-        // ])->post(config('services.n8n.api_url') . '/instances', [
-        //     'name' => $request->name,
-        //     'user_id' => Auth::id(),
-        // ]);
+        $response = Http::post(config('services.infra.url') . '/api/instances', [
+            'user_id' => (int) Auth::id(),
+            'cpu' => 0.5,
+            'memory' => 512,
+            'storage' => 1,
+        ]);
 
-        // For now, we'll just create it locally with a dummy URL
+        if ($response->failed()) {
+            return back()->withErrors(['error' => 'Failed to create instance in infrastructure.']);
+        }
+
+        $data = $response->json();
+
         $instance = Auth::user()->instances()->create([
             'name' => $request->name,
-            'status' => 'running',
-            'url' => 'https://n8n.example.com/' . strtolower(str_replace(' ', '-', $request->name)),
-            'external_id' => 'ext_' . uniqid(),
+            'status' => $data['status'] ?? 'creating',
+            'url' => $data['url'],
+            'external_id' => $data['instanceId'],
         ]);
 
         return back()->with('success', 'Instance created successfully.');
@@ -38,36 +42,42 @@ class InstanceController extends Controller
     {
         $this->authorizeAction($instance);
 
-        // Simulate external API call
-        // Http::withHeaders([...])->post(config('services.n8n.api_url') . "/instances/{$instance->external_id}/stop");
+        $response = Http::post(config('services.infra.url') . "/api/instances/{$instance->external_id}/stop");
 
-        $instance->update(['status' => 'stopped']);
+        if ($response->successful()) {
+            $instance->update(['status' => 'stopped']);
+            return back()->with('success', 'Instance stopped successfully.');
+        }
 
-        return back()->with('success', 'Instance stopped successfully.');
+        return back()->withErrors(['error' => 'Failed to stop instance.']);
     }
 
     public function start(Instance $instance)
     {
         $this->authorizeAction($instance);
 
-        // Simulate external API call
-        // Http::withHeaders([...])->post(config('services.n8n.api_url') . "/instances/{$instance->external_id}/start");
+        $response = Http::post(config('services.infra.url') . "/api/instances/{$instance->external_id}/start");
 
-        $instance->update(['status' => 'running']);
+        if ($response->successful()) {
+            $instance->update(['status' => 'running']);
+            return back()->with('success', 'Instance started successfully.');
+        }
 
-        return back()->with('success', 'Instance started successfully.');
+        return back()->withErrors(['error' => 'Failed to start instance.']);
     }
 
     public function destroy(Instance $instance)
     {
         $this->authorizeAction($instance);
 
-        // Simulate external API call
-        // Http::withHeaders([...])->delete(config('services.n8n.api_url') . "/instances/{$instance->external_id}");
+        $response = Http::delete(config('services.infra.url') . "/api/instances/{$instance->external_id}");
 
-        $instance->delete();
+        if ($response->successful()) {
+            $instance->delete();
+            return back()->with('success', 'Instance deleted successfully.');
+        }
 
-        return back()->with('success', 'Instance deleted successfully.');
+        return back()->withErrors(['error' => 'Failed to delete instance.']);
     }
 
     protected function authorizeAction(Instance $instance)
