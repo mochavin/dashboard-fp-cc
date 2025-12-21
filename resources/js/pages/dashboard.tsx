@@ -17,6 +17,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { ExternalLink, Loader2, MessageCircle, Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
+import InstanceStats from '@/components/instance-stats';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -268,6 +269,7 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                             <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
                                             <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Plan & Specs</th>
                                             <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Status</th>
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Usage</th>
                                             <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Created At</th>
                                             <th className="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Actions</th>
                                         </tr>
@@ -288,6 +290,9 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                                     <Badge variant={instance.status === 'running' ? 'default' : 'secondary'}>
                                                         {instance.status}
                                                     </Badge>
+                                                </td>
+                                                <td className="p-4 align-middle">
+                                                    <InstanceStats instanceId={instance.id} />
                                                 </td>
                                                 <td className="p-4 align-middle">{new Date(instance.created_at).toLocaleDateString()}</td>
                                                 <td className="p-4 align-middle text-right">

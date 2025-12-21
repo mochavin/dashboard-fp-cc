@@ -138,6 +138,25 @@ class InstanceController extends Controller
         return back()->withErrors(['error' => 'Failed to delete instance.']);
     }
 
+    public function stats(Instance $instance)
+    {
+        $this->authorizeAction($instance);
+
+        $response = Http::get(config('services.infra.url') . "/api/instances/{$instance->external_id}/stats");
+
+        if ($response->successful()) {
+            return response()->json($response->json());
+        }
+
+        return response()->json([
+            'cpu_percentage' => 0,
+            'memory_usage' => 0,
+            'memory_limit' => $instance->memory * 1024 * 1024,
+            'memory_percentage' => 0,
+            'online' => false,
+        ], 500);
+    }
+
     protected function authorizeAction(Instance $instance)
     {
         if ($instance->user_id !== Auth::id()) {

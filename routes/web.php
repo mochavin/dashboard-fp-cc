@@ -35,6 +35,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('instances/{instance}/stop', [InstanceController::class, 'stop'])->name('instances.stop');
     Route::post('instances/{instance}/start', [InstanceController::class, 'start'])->name('instances.start');
     Route::post('instances/{instance}/restart', [InstanceController::class, 'restart'])->name('instances.restart');
+    Route::get('instances/{instance}/stats', [InstanceController::class, 'stats'])->name('instances.stats');
     Route::delete('instances/{instance}', [InstanceController::class, 'destroy'])->name('instances.destroy');
 });
 
