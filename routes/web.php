@@ -14,6 +14,14 @@ Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
 
+Route::get('terms-of-service', function () {
+    return Inertia::render('terms-of-service');
+})->name('terms.show');
+
+Route::get('privacy-policy', function () {
+    return Inertia::render('privacy-policy');
+})->name('policy.show');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('dashboard', [

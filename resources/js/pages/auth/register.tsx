@@ -1,4 +1,6 @@
 import { login } from '@/routes';
+import { show as showPolicy } from '@/routes/policy';
+import { show as showTerms } from '@/routes/terms';
 import { store } from '@/routes/register';
 import { Form, Head } from '@inertiajs/react';
 
@@ -88,6 +90,18 @@ export default function Register() {
                                 <InputError
                                     message={errors.password_confirmation}
                                 />
+                            </div>
+
+                            <div className="text-center text-sm text-muted-foreground">
+                                Dengan mendaftar, Anda menyetujui{' '}
+                                <TextLink href={showTerms().url}>
+                                    Terms of Service
+                                </TextLink>{' '}
+                                dan{' '}
+                                <TextLink href={showPolicy().url}>
+                                    Privacy Policy
+                                </TextLink>{' '}
+                                kami.
                             </div>
 
                             <Button
