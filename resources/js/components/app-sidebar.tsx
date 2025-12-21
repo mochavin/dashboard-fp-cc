@@ -5,6 +5,8 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -14,7 +16,7 @@ import { dashboard } from '@/routes';
 import { index as adminUsersIndex } from '@/routes/admin/users';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Users } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, Phone, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -54,6 +56,19 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={navItems} />
+                <SidebarGroup className="mt-auto">
+                    <SidebarGroupLabel>Support</SidebarGroupLabel>
+                    <SidebarMenu>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton asChild tooltip="Support: +62 812-3456-7890">
+                                <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
+                                    <Phone />
+                                    <span>+62 812-3456-7890</span>
+                                </a>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarGroup>
             </SidebarContent>
 
             <SidebarFooter>

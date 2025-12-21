@@ -16,7 +16,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { ExternalLink, MessageCircle, Play, Plus, Square, Trash2 } from 'lucide-react';
+import { ExternalLink, Loader2, MessageCircle, Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useState } from 'react';
@@ -44,6 +44,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Dashboard({ balance, instances, adminWhatsapp }: DashboardProps) {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [processingAction, setProcessingAction] = useState<{ id: number; type: string } | null>(null);
     const { data, setData, post, processing, reset, errors } = useForm({
         name: '',
     });
@@ -59,11 +60,24 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
     };
 
     const handleStop = (id: number) => {
-        router.post(instancesRoute.stop(id).url);
+        setProcessingAction({ id, type: 'stop' });
+        router.post(instancesRoute.stop(id).url, {}, {
+            onFinish: () => setProcessingAction(null),
+        });
     };
 
     const handleStart = (id: number) => {
-        router.post(instancesRoute.start(id).url);
+        setProcessingAction({ id, type: 'start' });
+        router.post(instancesRoute.start(id).url, {}, {
+            onFinish: () => setProcessingAction(null),
+        });
+    };
+
+    const handleRestart = (id: number) => {
+        setProcessingAction({ id, type: 'restart' });
+        router.post(instancesRoute.restart(id).url, {}, {
+            onFinish: () => setProcessingAction(null),
+        });
     };
 
     const handleDelete = (id: number) => {
@@ -179,7 +193,14 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                             Cancel
                                         </Button>
                                         <Button type="submit" disabled={processing}>
-                                            {processing ? 'Creating...' : 'Create Instance'}
+                                            {processing ? (
+                                                <>
+                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                    Creating...
+                                                </>
+                                            ) : (
+                                                'Create Instance'
+                                            )}
                                         </Button>
                                     </DialogFooter>
                                 </form>
@@ -233,13 +254,46 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                                             </a>
                                                         </Button>
                                                         {instance.status === 'running' ? (
-                                                            <Button variant="outline" size="sm" onClick={() => handleStop(instance.id)}>
-                                                                <Square className="mr-2 h-4 w-4" />
-                                                                Stop
-                                                            </Button>
+                                                            <>
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    onClick={() => handleRestart(instance.id)}
+                                                                    disabled={processingAction?.id === instance.id}
+                                                                >
+                                                                    {processingAction?.id === instance.id && processingAction?.type === 'restart' ? (
+                                                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                                    ) : (
+                                                                        <RotateCcw className="mr-2 h-4 w-4" />
+                                                                    )}
+                                                                    Restart
+                                                                </Button>
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    onClick={() => handleStop(instance.id)}
+                                                                    disabled={processingAction?.id === instance.id}
+                                                                >
+                                                                    {processingAction?.id === instance.id && processingAction?.type === 'stop' ? (
+                                                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                                    ) : (
+                                                                        <Square className="mr-2 h-4 w-4" />
+                                                                    )}
+                                                                    Stop
+                                                                </Button>
+                                                            </>
                                                         ) : (
-                                                            <Button variant="default" size="sm" onClick={() => handleStart(instance.id)}>
-                                                                <Play className="mr-2 h-4 w-4" />
+                                                            <Button
+                                                                variant="default"
+                                                                size="sm"
+                                                                onClick={() => handleStart(instance.id)}
+                                                                disabled={processingAction?.id === instance.id}
+                                                            >
+                                                                {processingAction?.id === instance.id && processingAction?.type === 'start' ? (
+                                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                                ) : (
+                                                                    <Play className="mr-2 h-4 w-4" />
+                                                                )}
                                                                 Start
                                                             </Button>
                                                         )}

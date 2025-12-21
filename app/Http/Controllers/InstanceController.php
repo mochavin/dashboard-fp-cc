@@ -76,6 +76,20 @@ class InstanceController extends Controller
         return back()->withErrors(['error' => 'Failed to start instance.']);
     }
 
+    public function restart(Instance $instance)
+    {
+        $this->authorizeAction($instance);
+
+        $response = Http::post(config('services.infra.url') . "/api/instances/{$instance->external_id}/restart");
+
+        if ($response->successful()) {
+            $instance->update(['status' => 'running']);
+            return back()->with('success', 'Instance restarted successfully.');
+        }
+
+        return back()->withErrors(['error' => 'Failed to restart instance.']);
+    }
+
     public function destroy(Instance $instance)
     {
         $this->authorizeAction($instance);
