@@ -19,11 +19,22 @@ import {
 import { ExternalLink, Loader2, MessageCircle, Play, Plus, RotateCcw, Square, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { useState } from 'react';
 
 interface Instance {
     id: number;
     name: string;
+    plan: string;
+    cpu: number;
+    memory: number;
+    storage: number;
     status: string;
     url: string;
     created_at: string;
@@ -34,6 +45,12 @@ interface DashboardProps {
     instances: Instance[];
     adminWhatsapp: string;
 }
+
+const PLANS = [
+    { id: 'lite', name: 'Lite', cpu: 0.5, memory: 512, storage: 10, price: 50000 },
+    { id: 'standard', name: 'Standard', cpu: 1.0, memory: 1024, storage: 20, price: 100000 },
+    { id: 'pro', name: 'Pro', cpu: 2.0, memory: 2048, storage: 40, price: 200000 },
+];
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -47,6 +64,7 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
     const [processingAction, setProcessingAction] = useState<{ id: number; type: string } | null>(null);
     const { data, setData, post, processing, reset, errors } = useForm({
         name: '',
+        plan: 'lite',
     });
 
     const submit = (e: React.FormEvent) => {
@@ -167,7 +185,9 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                         <DialogDescription>
                                             Create a new n8n instance. This will be provisioned automatically.
                                             <br />
-                                            <span className="font-semibold text-primary">Cost: Rp 50.000</span>
+                                            <span className="font-semibold text-primary">
+                                                Cost: Rp {PLANS.find(p => p.id === data.plan)?.price.toLocaleString('id-ID')} / month
+                                            </span>
                                         </DialogDescription>
                                     </DialogHeader>
                                     <div className="grid gap-4 py-4">
@@ -186,6 +206,22 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                                 required
                                             />
                                             {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="plan">Select Plan</Label>
+                                            <Select value={data.plan} onValueChange={(value) => setData('plan', value)}>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select a plan" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {PLANS.map((plan) => (
+                                                        <SelectItem key={plan.id} value={plan.id}>
+                                                            {plan.name} ({plan.cpu} CPU, {plan.memory}MB RAM, {plan.storage}GB SSD) - Rp {plan.price.toLocaleString('id-ID')}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            {errors.plan && <p className="text-sm text-destructive">{errors.plan}</p>}
                                         </div>
                                     </div>
                                     <DialogFooter>
@@ -230,6 +266,7 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                     <thead className="[&_tr]:border-b">
                                         <tr className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
                                             <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Name</th>
+                                            <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Plan & Specs</th>
                                             <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Status</th>
                                             <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">Created At</th>
                                             <th className="h-12 px-4 text-right align-middle font-medium text-muted-foreground">Actions</th>
@@ -239,6 +276,14 @@ export default function Dashboard({ balance, instances, adminWhatsapp }: Dashboa
                                         {instances.map((instance) => (
                                             <tr key={instance.id} className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted">
                                                 <td className="p-4 align-middle font-medium">{instance.name}</td>
+                                                <td className="p-4 align-middle">
+                                                    <div className="flex flex-col">
+                                                        <span className="font-semibold capitalize">{instance.plan || 'Lite'}</span>
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {instance.cpu || 0.5} CPU / {instance.memory || 512}MB / {instance.storage || 10}GB
+                                                        </span>
+                                                    </div>
+                                                </td>
                                                 <td className="p-4 align-middle">
                                                     <Badge variant={instance.status === 'running' ? 'default' : 'secondary'}>
                                                         {instance.status}

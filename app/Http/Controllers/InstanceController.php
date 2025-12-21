@@ -9,24 +9,54 @@ use Illuminate\Support\Facades\Http;
 
 class InstanceController extends Controller
 {
+    const PLANS = [
+        'lite' => [
+            'name' => 'Lite',
+            'cpu' => 0.5,
+            'memory' => 512,
+            'storage' => 10,
+            'price' => 50000,
+            'description' => 'Cocok untuk testing dan aplikasi kecil.'
+        ],
+        'standard' => [
+            'name' => 'Standard',
+            'cpu' => 1.0,
+            'memory' => 1024,
+            'storage' => 20,
+            'price' => 100000,
+            'description' => 'Performa stabil untuk aplikasi produksi menengah.'
+        ],
+        'pro' => [
+            'name' => 'Pro',
+            'cpu' => 2.0,
+            'memory' => 2048,
+            'storage' => 40,
+            'price' => 200000,
+            'description' => 'Performa tinggi untuk beban kerja berat.'
+        ],
+    ];
+
     public function store(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
+            'plan' => 'required|string|in:lite,standard,pro',
         ]);
 
+        $planKey = $request->plan;
+        $plan = self::PLANS[$planKey];
         $user = Auth::user();
-        $cost = 50000;
+        $cost = $plan['price'];
 
         if ($user->balance < $cost) {
-            return back()->withErrors(['error' => 'Saldo tidak cukup. Minimal saldo Rp 50.000 untuk membuat instance baru.']);
+            return back()->withErrors(['error' => "Saldo tidak cukup. Minimal saldo Rp " . number_format($cost, 0, ',', '.') . " untuk membuat instance plan {$plan['name']}."]);
         }
 
         $response = Http::post(config('services.infra.url') . '/api/instances', [
             'user_id' => (int) $user->id,
-            'cpu' => 0.5,
-            'memory' => 512,
-            'storage' => 1,
+            'cpu' => $plan['cpu'],
+            'memory' => $plan['memory'],
+            'storage' => $plan['storage'],
         ]);
 
         if ($response->failed()) {
@@ -37,6 +67,10 @@ class InstanceController extends Controller
 
         $instance = $user->instances()->create([
             'name' => $request->name,
+            'plan' => $planKey,
+            'cpu' => $plan['cpu'],
+            'memory' => $plan['memory'],
+            'storage' => $plan['storage'],
             'status' => $data['status'] ?? 'creating',
             'url' => $data['url'],
             'external_id' => $data['instanceId'],
@@ -45,7 +79,7 @@ class InstanceController extends Controller
         // Deduct balance
         $user->decrement('balance', $cost);
 
-        return back()->with('success', 'Instance created successfully. Saldo berkurang Rp 50.000.');
+        return back()->with('success', "Instance {$plan['name']} created successfully. Saldo berkurang Rp " . number_format($cost, 0, ',', '.') . ".");
     }
 
     public function stop(Instance $instance)
