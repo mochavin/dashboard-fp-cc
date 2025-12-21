@@ -1,0 +1,54 @@
+name: CI - Dashboard Build
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build Docker image
+      run: |
+        docker build -t cc-dashboard:test -f Dockerfile .
+
+    - name: Verify image was created
+      run: |
+        docker images | grep cc-dashboard
+
+    - name: Test container starts
+      run: |
+        docker run -d --name test-dashboard \
+          -e APP_KEY=base64:uP7v6v6v6v6v6v6v6v6v6v6v6v6v6v6v6v6v6v6v6v6= \
+          -e DB_CONNECTION=sqlite \
+          -e DB_DATABASE=:memory: \
+          cc-dashboard:test
+
+        echo "Waiting for container to start..."
+        sleep 10
+
+        docker ps | grep test-dashboard || exit 1
+
+    - name: Check Laravel installation
+      run: |
+        docker exec test-dashboard php artisan --version
+
+    - name: Show logs on failure
+      if: failure()
+      run: |
+        docker logs test-dashboard
+
+    - name: Cleanup
+      if: always()
+      run: |
+        docker rm -f test-dashboard || true
+        docker rmi cc-dashboard:test || true
