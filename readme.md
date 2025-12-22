@@ -1,3 +1,37 @@
+# Overview
+
+Web-based Platform-as-a-Service (PaaS) management dashboard built with Laravel and React. It provides users with an intuitive interface to manage and deploy containerized applications with ease.
+
+## Key Features
+
+- **Instance Management**: Create, start, stop, restart, and delete containerized instances
+- **Real-time Monitoring**: View instance statistics and resource usage
+- **User Authentication**: Secure login with Laravel Fortify (email/password, 2FA support)
+- **Balance System**: Credit-based billing system for resource usage
+- **Admin Panel**: User management, balance top-up, and system administration
+- **Profile Management**: Update profile information, password, and security settings
+- **Responsive Design**: Modern UI built with React and shadcn/ui components
+
+### Tech Stack
+
+**Backend:**
+- Laravel 11.x (PHP 8.2)
+- Laravel Fortify (Authentication)
+- Inertia.js (Server-side rendering)
+- PostgreSQL (Database)
+
+**Frontend:**
+- React 18
+- TypeScript
+- Vite (Build tool)
+- Tailwind CSS
+- shadcn/ui (UI components)
+
+**Infrastructure:**
+- Docker & Docker Compose
+- Nginx (Web server)
+- Traefik (Reverse proxy)
+
 # Project Structure
 
 ```
