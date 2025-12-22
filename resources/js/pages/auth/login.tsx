@@ -24,7 +24,7 @@ export default function Login({
 }: LoginProps) {
     return (
         <AuthLayout
-            title="Log in to your account"
+            title="Log in to your account CI/CD Testing"
             description="Enter your email and password below to log in"
         >
             <Head title="Log in" />
